@@ -20,7 +20,7 @@ $currentRecord = filter_input(INPUT_POST, 'record', FILTER_SANITIZE_FULL_SPECIAL
 $email = filter_input(INPUT_POST, 'email', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? null;
 // Define url route options
 $options = REDCapManagement::getUrlRoutes();
-\Safe\error_log("email: ".$email);
+
 // Validate and process email if provided
 if (!empty($email)) {
     $module->log("HUB: " . $pidsArray['PROJECTS'] . " - Link requested for " . $email);

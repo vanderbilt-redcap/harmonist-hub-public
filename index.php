@@ -73,7 +73,7 @@ if(!empty($settings['hub_logo_favicon'])){
 }
 
 $token = $module->getSecurityHandler()->getTokenSession();
-\Safe\error_log(\Safe\json_encode($token));
+
 // Initialize Routes class
 $routes = new Routes(
     $module, $pid, $defaultValues, $token, $settings, $option
