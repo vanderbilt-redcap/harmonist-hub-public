@@ -8,24 +8,24 @@ $homepage_links_sectionorder = $module->getChoiceLabels('links_sectionicon', $pi
 $expire_date = date('Y-m-d', strtotime(date('Y-m-d') ."-".$settings['recentdataactivity_dur']." days"));
 
 $comments_sevenDaysYoung = \REDCap::getData([
-                                                'project_id' => $pidsArray['SOPCOMMENTS'],
-                                                'return_format' => 'json-array',
-                                                'filterLogic' => "datediff ([responsecomplete_ts], '".$expire_date."', \"d\", true) <= 0"
-                                            ]);
+        'project_id' => $pidsArray['SOPCOMMENTS'],
+        'return_format' => 'json-array',
+        'filterLogic' => "datediff ([responsecomplete_ts], '".$expire_date."', \"d\", true) <= 0"
+]);
 ArrayFunctions::array_sort_by_column($comments_sevenDaysYoung, 'responsecomplete_ts',SORT_DESC);
 
 $dataUpload_sevenDaysYoung = \REDCap::getData([
-                                                  'project_id' => $pidsArray['DATAUPLOAD'],
-                                                  'return_format' => 'json-array',
-                                                  'filterLogic' => "datediff ([responsecomplete_ts], '".$expire_date."', \"d\", true) <= 0"
-                                              ]);
+        'project_id' => $pidsArray['DATAUPLOAD'],
+        'return_format' => 'json-array',
+        'filterLogic' => "datediff ([responsecomplete_ts], '".$expire_date."', \"d\", true) <= 0"
+]);
 ArrayFunctions::array_sort_by_column($dataUpload_sevenDaysYoung, 'responsecomplete_ts',SORT_DESC);
 
 $dataDownload_sevenDaysYoung = \REDCap::getData([
-                                                    'project_id' => $pidsArray['DATADOWNLOAD'],
-                                                    'return_format' => 'json-array',
-                                                    'filterLogic' => "datediff ([responsecomplete_ts], '".$expire_date."', \"d\", true) <= 0"
-                                                ]);
+        'project_id' => $pidsArray['DATADOWNLOAD'],
+        'return_format' => 'json-array',
+        'filterLogic' => "datediff ([responsecomplete_ts], '".$expire_date."', \"d\", true) <= 0"
+]);
 ArrayFunctions::array_sort_by_column($dataDownload_sevenDaysYoung, 'responsecomplete_ts',SORT_DESC);
 
 $all_data_recent_activity = array_merge($comments_sevenDaysYoung, $dataUpload_sevenDaysYoung);
@@ -35,15 +35,15 @@ ArrayFunctions::array_sort_by_column($all_data_recent_activity, 'responsecomplet
 $number_of_recentactivity = $settings['number_recentdataactivity'];
 
 $number_uploads = count(\REDCap::getData([
-                                    'project_id' => $pidsArray['DATAUPLOAD'],
-                                    'return_format' => 'json-array',
-                                    'fields' => ['record_id']
-                                ]));
+        'project_id' => $pidsArray['DATAUPLOAD'],
+        'return_format' => 'json-array',
+        'fields' => ['record_id']
+]));
 $number_downloads = count(\REDCap::getData([
-                                       'project_id' => $pidsArray['DATADOWNLOAD'],
-                                       'return_format' => 'json-array',
-                                       'fields' => ['record_id']
-                                   ]));
+        'project_id' => $pidsArray['DATADOWNLOAD'],
+        'return_format' => 'json-array',
+        'fields' => ['record_id']
+]));
 
 $TBLCenter = \REDCap::getData($pidsArray['TBLCENTERREVISED'], 'json-array', null);
 
@@ -51,10 +51,10 @@ $region_tbl_percent = getTBLCenterUpdatePercentRegions($TBLCenter, $personRegion
 
 $news_type = $module->getChoiceLabels('news_type', $pidsArray['NEWITEMS']);
 $newItems = \REDCap::getData([
-                                                    'project_id' => $pidsArray['NEWITEMS'],
-                                                    'return_format' => 'json-array',
-                                                    'filterLogic' => "[news_category] = '1'"
-                                                ]);
+        'project_id' => $pidsArray['NEWITEMS'],
+        'return_format' => 'json-array',
+        'filterLogic' => "[news_category] = '1'"
+]);
 ArrayFunctions::array_sort_by_column($newItems, 'news_d',SORT_DESC);
 $exploreDataToken = json_encode("&code=".getCrypt($currentUser['record_id'],'e',$secret_key,$secret_iv) . '&redcap_csrf_token=' . $module->getCSRFToken());
 ?>
@@ -126,9 +126,15 @@ if($settings['deactivate_datadown___1'] != "1"){
     $downloadUrl = preg_replace('/pid=(\d+)/', "pid=".$pidsArray['DATADOWNLOADUSERS'],$module->getUrl('index.php').'&option=dnd');
     $downloadUrl .= "&redcap_csrf_token=" . $module->getCSRFToken();
     // Persist token to cookie so it survives the NOAUTH redirect
-    $token = $_SESSION[SecurityHandler::SESSION_TOKEN_STRING][$module->getSecurityHandler()->getTokenSessionName()] ?? "";
+    $sh = $module->getSecurityHandler();
+    $token = $_SESSION[SecurityHandler::SESSION_TOKEN_STRING][$sh->getTokenSessionName()] ?? "";
+
+    if (empty($token)) {
+        // Fall back to the handler's resolved token (session/cookie/URL)
+        $token = $sh->getTokenSession() ?? "";
+    }
     if (!empty($token)) {
-        $module->getSecurityHandler()->setSessionDataFromToken($token);
+        $sh->setSessionDataFromToken($token);
     }
     ?>
     <div class="d-none d-sm-block mb-4"></div>
@@ -250,11 +256,11 @@ if($settings['deactivate_datadown___1'] != "1"){
                             if ($i <= 5) {
                                 echo "<tr>";
                                 echo "<td class='media' style='width: 755px;'>" .
-                                    "<span class='label news-label' title='" . $news_type[$event['news_type']] . "'><i class='fa " . $event['news_type'] . "'></i></span>" .
-                                    "<div style='float:left; padding-left: 10px; width:95%;'>" .
-                                    "<span>" . getPeopleName($pidsArray['PEOPLE'], $event['news_person'], 'email') . " on " . $event['news_d'] . "</span>" .
-                                    "<div><strong>" . $event['news_title'] . "</strong></div>" .
-                                    "</div>";
+                                        "<span class='label news-label' title='" . $news_type[$event['news_type']] . "'><i class='fa " . $event['news_type'] . "'></i></span>" .
+                                        "<div style='float:left; padding-left: 10px; width:95%;'>" .
+                                        "<span>" . getPeopleName($pidsArray['PEOPLE'], $event['news_person'], 'email') . " on " . $event['news_d'] . "</span>" .
+                                        "<div><strong>" . $event['news_title'] . "</strong></div>" .
+                                        "</div>";
                                 echo "<div class='comment more' style='display: inline-block;'>" . filter_tags($event['news']) . " ";
                                 if ($event['news_file'] != "" && $event['news_file2'] == "") {
                                     echo "<div style='padding-top: 10px; padding-bottom: 10px'>" . getFileLink($module, $pidsArray['PROJECTS'], $event['news_file'], '', '', $secret_key, $secret_iv, $currentUser['record_id'], "") . "</div> ";
@@ -265,7 +271,7 @@ if($settings['deactivate_datadown___1'] != "1"){
                                 echo "</div>";
 
                                 echo "</td>" .
-                                    "</tr>";
+                                        "</tr>";
                             }
                             $i++;
                         }
@@ -298,18 +304,18 @@ if($settings['deactivate_datadown___1'] != "1"){
                                 echo '<li class="list-group-item">';
 
                                 $people = arrayKeyExistsReturnValue(\REDCap::getData([
-                                                               'project_id' => $pidsArray['PEOPLE'],
-                                                               'return_format' => 'json-array',
-                                                               'records' => [$recent_activity['response_person']],
-                                                               'fields' => ['firstname', 'lastname']
-                                                           ]),[0]);
+                                        'project_id' => $pidsArray['PEOPLE'],
+                                        'return_format' => 'json-array',
+                                        'records' => [$recent_activity['response_person']],
+                                        'fields' => ['firstname', 'lastname']
+                                ]),[0]);
                                 $name = htmlspecialchars(trim($people['firstname'] . ' ' . $people['lastname']), ENT_QUOTES);
 
                                 $RecordSetSOP = \REDCap::getData([
-                                                                     'project_id' => $pidsArray['SOP'],
-                                                                     'return_format' => 'array',
-                                                                     'records' => [$recent_activity['sop_id']]
-                                                                 ]);
+                                        'project_id' => $pidsArray['SOP'],
+                                        'return_format' => 'array',
+                                        'records' => [$recent_activity['sop_id']]
+                                ]);
                                 $sop = $module->escape(ProjectData::getProjectInfoArrayRepeatingInstruments($RecordSetSOP, $pidsArray['SOP'])[0]);
                                 $sop_concept_id = arrayKeyExistsReturnValue($sop,['sop_concept_id']);
                                 $sop_name = arrayKeyExistsReturnValue($sop,['sop_name']);
@@ -319,19 +325,19 @@ if($settings['deactivate_datadown___1'] != "1"){
 
                                 if(!empty($recent_activity)) {
                                     if (array_key_exists(
-                                            'author_revision_y',
-                                            $recent_activity
-                                        ) && $recent_activity['author_revision_y'] == '1') {
+                                                    'author_revision_y',
+                                                    $recent_activity
+                                            ) && $recent_activity['author_revision_y'] == '1') {
                                         echo '<i class="fa fa-fw fa-file-text-o text-success" aria-hidden="true"></i>' .
-                                            '<span class="time"> ' . $time . '</span> ' .
-                                            '<strong>' . $name . '</strong> submitted a <strong>revision</strong> for ' . $assoc_concept . ', <a href="' . $module->getUrl(
-                                                'index.php',
-                                                true
-                                            ) . '&option=sop&record=' . $recent_activity['sop_id'] . '" target="_blank">' . $title . '</a>';
+                                                '<span class="time"> ' . $time . '</span> ' .
+                                                '<strong>' . $name . '</strong> submitted a <strong>revision</strong> for ' . $assoc_concept . ', <a href="' . $module->getUrl(
+                                                        'index.php',
+                                                        true
+                                                ) . '&option=sop&record=' . $recent_activity['sop_id'] . '" target="_blank">' . $title . '</a>';
                                     } else {
                                         $text = '<span class="time"> ' . $time . '</span> <strong>' . $name . '</strong> submited a ';
                                         if (($recent_activity['comments'] ?? '') != '') {
-                                            $icon = '<i class="fa fa-fw fa-comment-o text-info" aria-hidden="true"></i>';
+                                            $icon = '<i class="fa fa-fw fa-comment text-info" aria-hidden="true"></i>';
                                         }
                                         if (($recent_activity['pi_vote'] ?? '') != '') {
                                             $icon = '<i class="fa fa-fw fa-check text-info" aria-hidden="true"></i>';
@@ -350,9 +356,9 @@ if($settings['deactivate_datadown___1'] != "1"){
                                         }
 
                                         echo $icon . $text . ' for ' . $assoc_concept . ', <a href="' . $module->getUrl(
-                                                'index.php',
-                                                true
-                                            ) . '&option=sop&record=' . $recent_activity['sop_id'] . '" target="_blank">' . $title . '</a>';
+                                                        'index.php',
+                                                        true
+                                                ) . '&option=sop&record=' . $recent_activity['sop_id'] . '" target="_blank">' . $title . '</a>';
                                     }
                                 }
                                 echo '</li>';
@@ -361,25 +367,25 @@ if($settings['deactivate_datadown___1'] != "1"){
                                 echo '<li class="list-group-item">';
 
                                 $people = arrayKeyExistsReturnValue(\REDCap::getData([
-                                                                                         'project_id' => $pidsArray['PEOPLE'],
-                                                                                         'return_format' => 'json-array',
-                                                                                         'records' => [$recent_activity['downloader_id']],
-                                                                                         'fields' => ['firstname', 'lastname']
-                                                                                     ]),[0]);
+                                        'project_id' => $pidsArray['PEOPLE'],
+                                        'return_format' => 'json-array',
+                                        'records' => [$recent_activity['downloader_id']],
+                                        'fields' => ['firstname', 'lastname']
+                                ]),[0]);
                                 $name = htmlspecialchars(trim($people['firstname'] . ' ' . $people['lastname']));
 
                                 $data_upload_region = arrayKeyExistsReturnValue(\REDCap::getData([
-                                                                                         'project_id' => $pidsArray['DATAUPLOAD'],
-                                                                                         'return_format' => 'json-array',
-                                                                                         'records' => [$recent_activity['download_id']],
-                                                                                         'fields' => ['data_upload_region']
-                                                                                     ]),[0,'data_upload_region']);
+                                        'project_id' => $pidsArray['DATAUPLOAD'],
+                                        'return_format' => 'json-array',
+                                        'records' => [$recent_activity['download_id']],
+                                        'fields' => ['data_upload_region']
+                                ]),[0,'data_upload_region']);
                                 $region_code = arrayKeyExistsReturnValue(\REDCap::getData([
-                                                                                         'project_id' => $pidsArray['REGIONS'],
-                                                                                         'return_format' => 'json-array',
-                                                                                         'records' => [$data_upload_region],
-                                                                                         'fields' => ['region_code']
-                                                                                     ]),[0,'region_code']);
+                                        'project_id' => $pidsArray['REGIONS'],
+                                        'return_format' => 'json-array',
+                                        'records' => [$data_upload_region],
+                                        'fields' => ['region_code']
+                                ]),[0,'region_code']);
 
                                 $assoc_concept = getReqAssocConceptLink($module, $pidsArray, $recent_activity['downloader_assoc_concept'], "");
 
@@ -392,18 +398,18 @@ if($settings['deactivate_datadown___1'] != "1"){
                                 echo '<li class="list-group-item">';
 
                                 $people = arrayKeyExistsReturnValue(\REDCap::getData([
-                                                                                         'project_id' => $pidsArray['PEOPLE'],
-                                                                                         'return_format' => 'json-array',
-                                                                                         'records' => [$recent_activity['data_upload_person']],
-                                                                                         'fields' => ['firstname', 'lastname']
-                                                                                     ]),[0]);
+                                        'project_id' => $pidsArray['PEOPLE'],
+                                        'return_format' => 'json-array',
+                                        'records' => [$recent_activity['data_upload_person']],
+                                        'fields' => ['firstname', 'lastname']
+                                ]),[0]);
                                 $name = htmlspecialchars(trim($people['firstname'] . ' ' . $people['lastname']), ENT_QUOTES);
                                 $region_code = arrayKeyExistsReturnValue(\REDCap::getData([
-                                                                                              'project_id' => $pidsArray['REGIONS'],
-                                                                                              'return_format' => 'json-array',
-                                                                                              'records' => [$recent_activity['data_upload_region']],
-                                                                                              'fields' => ['region_code']
-                                                                                          ]),[0,'region_code']);
+                                        'project_id' => $pidsArray['REGIONS'],
+                                        'return_format' => 'json-array',
+                                        'records' => [$recent_activity['data_upload_region']],
+                                        'fields' => ['region_code']
+                                ]),[0,'region_code']);
                                 $assoc_concept = getReqAssocConceptLink($module, $pidsArray, $recent_activity['data_assoc_concept'], "");
 
                                 $icon = '<i class="fa fa-fw fa-arrow-up text-info" aria-hidden="true"></i>';
@@ -442,7 +448,7 @@ if($settings['deactivate_datadown___1'] != "1"){
             </a>
 
             <?php if ($routes->canAccessToolkit()) { ?>
-                <a href="https://redcap.vumc.org/external_modules/?prefix=harmonist-hub-public&page=index&pid=203280&NOAUTH&option=tlk" target="_blank" class="list-group-item list-group-item-action flex-column align-items-start">
+                <a href="https://redcap.vumc.org/external_modules/?prefix=harmonist-hub&page=index&pid=203280&NOAUTH&option=tlk" target="_blank" class="list-group-item list-group-item-action flex-column align-items-start">
                     <div class="d-flex w-100 justify-content-between">
                         <h6 class="mb-1">
                             <span class="fw-bold">Harmonist Data Toolkit</span>
@@ -515,27 +521,27 @@ if($settings['deactivate_datadown___1'] != "1"){
 
 #FILE ACTIVITY
 $number_uploads = count(\REDCap::getData([
-                                             'project_id' => $pidsArray['DATAUPLOAD'],
-                                             'return_format' => 'json-array',
-                                             'fields' => ['record_id']
-                                         ]));
+        'project_id' => $pidsArray['DATAUPLOAD'],
+        'return_format' => 'json-array',
+        'fields' => ['record_id']
+]));
 $number_downloads = count(\REDCap::getData([
-                                             'project_id' => $pidsArray['DATADOWNLOAD'],
-                                             'return_format' => 'json-array',
-                                             'fields' => ['record_id']
-                                         ]));
+        'project_id' => $pidsArray['DATADOWNLOAD'],
+        'return_format' => 'json-array',
+        'fields' => ['record_id']
+]));
 $number_deletes = count(\REDCap::getData([
-                                             'project_id' => $pidsArray['DATADOWNLOAD'],
-                                             'return_format' => 'json-array',
-                                             'fields' => ['record_id'],
-                                             'filterLogic' => "[deleted_y] = '1' AND [deletion_type] = '2'"
-                                         ]));
+        'project_id' => $pidsArray['DATADOWNLOAD'],
+        'return_format' => 'json-array',
+        'fields' => ['record_id'],
+        'filterLogic' => "[deleted_y] = '1' AND [deletion_type] = '2'"
+]));
 $number_deletes_auto = count(\REDCap::getData([
-                                             'project_id' => $pidsArray['DATADOWNLOAD'],
-                                             'return_format' => 'json-array',
-                                             'fields' => ['record_id'],
-                                             'filterLogic' => "[deleted_y] = '1' AND [deletion_type] = '1'"
-                                         ]));
+        'project_id' => $pidsArray['DATADOWNLOAD'],
+        'return_format' => 'json-array',
+        'fields' => ['record_id'],
+        'filterLogic' => "[deleted_y] = '1' AND [deletion_type] = '1'"
+]));
 
 //GRAPH
 $fileActivity_values =[0 => $number_uploads,1 => $number_downloads,2 => $number_deletes];

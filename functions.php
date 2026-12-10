@@ -89,7 +89,7 @@ function getFile($module, $edoc, $type, $secret_key="",$secret_iv =""){
                 $download = getCrypt("sname=".$row['stored_name']."&file=". urlencode($row['doc_name'])."&edoc=".$edoc,'e',$secret_key,$secret_iv);
                 $file = $module->getUrl("downloadFile.php")."&NOAUTH&code=".$download;
             }else{
-                $file = '<br/><div class="inside-panel-content"><a href="'.$module->getUrl($url,true).'" target="_blank"><span class="fa fa-file-o"></span> ' . $row['doc_name'] . '</a></div>';
+                $file = '<br/><div class="inside-panel-content"><a href="'.$module->getUrl($url,true).'" target="_blank"><span class="fa fa-file"></span> ' . $row['doc_name'] . '</a></div>';
             }
         }
     }
@@ -143,26 +143,26 @@ function getOtherFilesLink($module, $edoc,$id,$user,$secret_key,$secret_iv,$othe
 }
 
 function getFaIconFile($file_extension){
-    $icon = "fa-file-o";
+    $icon = "fa-file";
     if(strtolower($file_extension) == '.pdf' || strtolower($file_extension) == 'pdf'){
-        $icon = "fa-file-pdf-o";
+        $icon = "fa-file-pdf";
     }else if(strtolower($file_extension) == '.doc' || strtolower($file_extension) == 'doc' ||
         strtolower($file_extension) == '.docx' || strtolower($file_extension) == 'docx'){
-        $icon = "fa-file-word-o";
+        $icon = "fa-file-word";
     }else if(strtolower($file_extension) == '.pptx' || strtolower($file_extension) == 'pptx' ||
         strtolower($file_extension) == '.ppt' || strtolower($file_extension) == 'ppt'){
-        $icon = "fa-file-powerpoint-o";
+        $icon = "fa-file-powerpoint";
     }else if(strtolower($file_extension) == '.xlsx' || strtolower($file_extension) == 'xlsx'){
-        $icon = "fa-file-excel-o";
+        $icon = "fa-file-excel";
     }else if(strtolower($file_extension) == '.html' || strtolower($file_extension) == 'html'){
-        $icon = "fa-file-code-o";
+        $icon = "fa-file-code";
     }else if(strtolower($file_extension) == '.png' || strtolower($file_extension) == 'png' ||
         strtolower($file_extension) == '.jpeg' || strtolower($file_extension) == 'jpeg' ||
         strtolower($file_extension) == '.gif' || strtolower($file_extension) == 'gif' ||
         strtolower($file_extension) == '.tiff' || strtolower($file_extension) == 'tiff' ||
         strtolower($file_extension) == '.bmp' || strtolower($file_extension) == 'bmp' ||
         strtolower($file_extension) == '.jpg' || strtolower($file_extension) == 'jpg'){
-        $icon = "fa-file-image-o";
+        $icon = "fa-file-image";
     }
 
     return "<i class='fa ".$icon."' aria-hidden='true'></i> ";
@@ -1047,7 +1047,7 @@ function getFileRow($module,$edoc, $contact_name, $text, $datetime,$secret_key,$
             $file_row = "<td><a href='".$module->getUrl('downloadFile.php').'&NOAUTH&code='. getCrypt("sname=" . $row['stored_name'] . "&file=" . urlencode($row['doc_name']) . "&edoc=" . $edoc . "&pid=" . $user . "&id=" . $lid, 'e', $secret_key, $secret_iv). "' target='_blank'>" . $row['doc_name'] . "</a></td>";
             $file_row .= "<td>" . $text . "</td>";
             $file_row .= "<td>" . $contact_name . "</td>";
-            $file_row .= "<td>" . $datetime . "</td>";
+            $file_row .= "<td class='text-start'>" . $datetime . "</td>";
             $file_row .= "<td>" . convertToReadableSize($row['doc_size']) . "</td>";
         }
     }
@@ -1251,7 +1251,7 @@ function getDataCallRow($module, $pidsArray, $sop,$isAdmin,$current_user,$secret
 
             $buttons .= '<div><a href="#" onclick="editIframeModal(\'sop-make-public\',\'redcap-edit-frame-make-public\',\'' . $survey_link . '\');" class="btn btn-outline-secondary btn-sm" style="margin-top: 7px;"><i class="fa fa-paper-plane text-success" aria-hidden="true"></i> Route</a></div>';
         }
-        $buttons .= '<div><a href="#" onclick="deleteDataRequest(\'' . $sop['record_id'] . '\')" style="cursor: pointer;margin-top: 7px;" class="btn btn-outline-secondary btn-sm" title="Delete Data Request"><i class="fa fa-trash-o text-danger" aria-hidden="true"></i> Delete</a></div></td>';
+        $buttons .= '<div><a href="#" onclick="deleteDataRequest(\'' . $sop['record_id'] . '\')" style="cursor: pointer;margin-top: 7px;" class="btn btn-outline-secondary btn-sm" title="Delete Data Request"><i class="fa fa-trash text-danger" aria-hidden="true"></i> Delete</a></div></td>';
         $contact_person = $sop['sop_created_dt'];
         $status_row = "<td style='width: 150px'><div>" . $sop['sop_updated_dt'] . "</div></td>";
     }
@@ -1429,7 +1429,7 @@ function getDataCallStatusIcons($status){
             $status_icons = '<span class="badge bg-secondary" title="Data Not Available"><i class="fa fa-ban" status="' . $status . '"></i></span>';
             break;
         case "4":
-            $status_icons = '<span class="badge bg-secondary" title="Region Not Requested"><i class="fa fa-times" status="' . $status . '"></i></span>';
+            $status_icons = '<span class="badge bg-secondary" title="Data Not Requested"><i class="fa fa-times" status="' . $status . '"></i></span>';
             break;
         case "9":
             $status_icons = '<span class="badge bg-other" title="Other Status"><i class="fa fa-question" status="' . $status . '"></i></span>';
@@ -1479,10 +1479,10 @@ function getTBLCenterUpdatePercentRegions($TBLCenter,$regions,$pastlastreview_du
 }
 
 function getTBLCenterUpdatePercentLabel($region_tbl_percent){
-    $icon = '<i class="fa fa-clock-o"></i>';
+    $icon = '<i class="fa fa-clock"></i>';
     $color = 'label-notupdated';
     if($region_tbl_percent >= 80){
-        $icon = '<i class="fa fa-smile-o"></i>';
+        $icon = '<i class="fa fa-smile"></i>';
         $color = 'label-updated';
     }else if($region_tbl_percent <= 79 && $region_tbl_percent >= 50){
         $color = 'label-semiupdated';
@@ -2010,7 +2010,7 @@ function getConceptStatusIcon($value,$text)
         }
         return '<a href="#" data-toggle="tooltip" title="' . $text . '" data-placement="top" class="custom-tooltip" style="vertical-align: -2px;"><span class="label concept_status_' . $value . '"><i class="fa ' . $icon . '" aria-hidden="true"></i></span></a>';
     }else{
-            return "";
+        return "";
     }
 }
 
