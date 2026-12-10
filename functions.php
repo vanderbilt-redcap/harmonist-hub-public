@@ -224,10 +224,11 @@ function convertDigit($number, $base) {
 function getReqAssocConceptLink($module, $pidsArray, $assoc_concept, $option=""){
     if(!empty($assoc_concept)){
         $concepts = \REDCap::getData($pidsArray['HARMONIST'], 'json-array', array('record_id' => $assoc_concept),array('concept_id','concept_title'))[0];
-        $concept_sheet = $concepts['concept_id'];
-        $concept_title = ($option == '1') ? ', '.$concepts['concept_title'] : "";
+        $concept_sheet = $module->escape($concepts['concept_id']);
+        $concept_title = ($option == '1') ? ', '.$module->escape($concepts['concept_title']) : "";
+        $assoc_concept_safe = $module->escape($assoc_concept);
 
-        return '<a href="'.$module->getUrl('index.php').'&NOAUTH&option=ttl&record='.$assoc_concept.'" target="_blank">'.$concept_sheet.$concept_title.'</a>';
+        return '<a href="'.$module->getUrl('index.php').'&NOAUTH&option=ttl&record='.$assoc_concept_safe.'" target="_blank">'.$concept_sheet.$concept_title.'</a>';
     }
 }
 
