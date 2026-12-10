@@ -448,7 +448,7 @@ if($settings['deactivate_datadown___1'] != "1"){
             </a>
 
             <?php if ($routes->canAccessToolkit()) { ?>
-                <a href="https://redcap.vumc.org/external_modules/?prefix=harmonist-hub&page=index&pid=203280&NOAUTH&option=tlk" target="_blank" class="list-group-item list-group-item-action flex-column align-items-start">
+                <a href="https://redcap.vumc.org/external_modules/?prefix=harmonist-hub-public&page=index&pid=203280&NOAUTH&option=tlk" target="_blank" class="list-group-item list-group-item-action flex-column align-items-start">
                     <div class="d-flex w-100 justify-content-between">
                         <h6 class="mb-1">
                             <span class="fw-bold">Harmonist Data Toolkit</span>
