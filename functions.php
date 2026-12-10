@@ -232,11 +232,15 @@ function getReqAssocConceptLink($module, $pidsArray, $assoc_concept, $option="")
 }
 
 function getPeopleName($pidPeople, $people_id, $option=""){
+    global $module;
     if(!empty($people_id) && !empty($pidPeople)){
         $people = \REDCap::getData($pidPeople, 'json-array', array('record_id' => $people_id),array('firstname','lastname','email'))[0];
-        $name = trim(arrayKeyExistsReturnValue($people,['firstname']).' '.arrayKeyExistsReturnValue($people,['lastname']));
+        $firstname = $module->escape(arrayKeyExistsReturnValue($people,['firstname']));
+        $lastname  = $module->escape(arrayKeyExistsReturnValue($people,['lastname']));
+        $email     = $module->escape(arrayKeyExistsReturnValue($people,['email']));
+        $name = trim($firstname.' '.$lastname);
         if($option == "email"){
-            $name = '<a href="mailto:'.$people['email'].'">'.trim(arrayKeyExistsReturnValue($people,['firstname']).' '.arrayKeyExistsReturnValue($people,['lastname'])).'</a>';
+            $name = '<a href="mailto:'.$email.'">'.$name.'</a>';
         }
         return $name;
     }

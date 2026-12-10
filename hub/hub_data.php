@@ -256,10 +256,10 @@ if($settings['deactivate_datadown___1'] != "1"){
                             if ($i <= 5) {
                                 echo "<tr>";
                                 echo "<td class='media' style='width: 755px;'>" .
-                                        "<span class='label news-label' title='" . $news_type[$event['news_type']] . "'><i class='fa " . $event['news_type'] . "'></i></span>" .
+                                        "<span class='label news-label' title='" . $module->escape($news_type[$event['news_type']]) . "'><i class='fa " . $module->escape($event['news_type']) . "'></i></span>" .
                                         "<div style='float:left; padding-left: 10px; width:95%;'>" .
-                                        "<span>" . getPeopleName($pidsArray['PEOPLE'], $event['news_person'], 'email') . " on " . $event['news_d'] . "</span>" .
-                                        "<div><strong>" . $event['news_title'] . "</strong></div>" .
+                                        "<span>" . getPeopleName($pidsArray['PEOPLE'], $event['news_person'], 'email') . " on " . $module->escape($event['news_d']) . "</span>" .
+                                        "<div><strong>" . $module->escape($event['news_title']) . "</strong></div>" .
                                         "</div>";
                                 echo "<div class='comment more' style='display: inline-block;'>" . filter_tags($event['news']) . " ";
                                 if ($event['news_file'] != "" && $event['news_file2'] == "") {
@@ -321,7 +321,7 @@ if($settings['deactivate_datadown___1'] != "1"){
                                 $sop_name = arrayKeyExistsReturnValue($sop,['sop_name']);
                                 $assoc_concept = getReqAssocConceptLink($module, $pidsArray, $sop_concept_id, "");
 
-                                $title = substr($sop_name, 0, 50) . '...';
+                                $title = $module->escape(substr($sop_name, 0, 50)) . '...';
 
                                 if(!empty($recent_activity)) {
                                     if (array_key_exists(
@@ -372,7 +372,7 @@ if($settings['deactivate_datadown___1'] != "1"){
                                         'records' => [$recent_activity['downloader_id']],
                                         'fields' => ['firstname', 'lastname']
                                 ]),[0]);
-                                $name = htmlspecialchars(trim($people['firstname'] . ' ' . $people['lastname']));
+                                $name = $module->escape(trim($people['firstname'] . ' ' . $people['lastname']));
 
                                 $data_upload_region = arrayKeyExistsReturnValue(\REDCap::getData([
                                         'project_id' => $pidsArray['DATAUPLOAD'],
@@ -403,7 +403,7 @@ if($settings['deactivate_datadown___1'] != "1"){
                                         'records' => [$recent_activity['data_upload_person']],
                                         'fields' => ['firstname', 'lastname']
                                 ]),[0]);
-                                $name = htmlspecialchars(trim($people['firstname'] . ' ' . $people['lastname']), ENT_QUOTES);
+                                $name = $module->escape(trim($people['firstname'] . ' ' . $people['lastname']));
                                 $region_code = arrayKeyExistsReturnValue(\REDCap::getData([
                                         'project_id' => $pidsArray['REGIONS'],
                                         'return_format' => 'json-array',
